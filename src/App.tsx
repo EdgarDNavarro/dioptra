@@ -1,7 +1,8 @@
-import { AppShell } from './components/layout/AppShell'
+import { RouterProvider } from 'react-router-dom'
+import { appRouter } from './router'
 
 function App() {
-  return <AppShell />
+  return <RouterProvider router={appRouter} />
 }
 
 export default App
