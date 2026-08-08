@@ -176,6 +176,31 @@ describe('conversion pipeline', () => {
     expect(decode).not.toHaveBeenCalled()
   })
 
+  it('reports decoding then encoding stages via the onStage callback', async () => {
+    const stages: string[] = []
+    const { adapter } = makeAdapter()
+    const convert = createPipeline(adapter)
+
+    await convert({ file: pngFile(), targetFormat: 'jpeg', onStage: (stage) => stages.push(stage) })
+
+    expect(stages).toEqual(['decoding', 'encoding'])
+  })
+
+  it('reports only decoding when a background color is required', async () => {
+    const stages: string[] = []
+    const { adapter } = makeAdapter({ hasAlpha: true })
+    const convert = createPipeline(adapter)
+
+    const result = await convert({
+      file: pngFile(),
+      targetFormat: 'jpeg',
+      onStage: (stage) => stages.push(stage),
+    })
+
+    expect(result.status).toBe('needs-background')
+    expect(stages).toEqual(['decoding'])
+  })
+
   it('decodes HEIC via convertHeic before the canvas stage', async () => {
     const { adapter, decode } = makeAdapter()
     const convert = createPipeline(adapter)

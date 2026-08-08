@@ -31,6 +31,8 @@ export interface ConvertInput {
   targetFormat: OutputFormat
   quality?: number
   backgroundColor?: string
+  /** Stage hook so the UI can show decoding → encoding per file. */
+  onStage?: (stage: 'decoding' | 'encoding') => void
 }
 
 /** Alpha → opaque format requires a background color; alpha-capable formats never prompt. */
@@ -69,6 +71,7 @@ export function createPipeline(adapter: CanvasAdapter): ConvertFn {
       assertLimits(file)
 
       const sourceBlob = detectFormat(file) === 'heic' ? await convertHeic(file) : file
+      input.onStage?.('decoding')
       const source = await adapter.decode(sourceBlob)
 
       const dimensions = checkDimensions(source.width, source.height)
@@ -89,6 +92,7 @@ export function createPipeline(adapter: CanvasAdapter): ConvertFn {
       }
 
       const flatten = needsBackground(targetFormat, source.hasAlpha)
+      input.onStage?.('encoding')
       const blob = await adapter.encode(
         source,
         buildEncodeOptions(targetFormat, quality, flatten ? backgroundColor : undefined),
