@@ -103,6 +103,17 @@ body {
   color: var(--color-bg);
 }
 
+/* Plan gates */
+.pro-gate {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px dashed var(--color-gold);
+  border-radius: var(--r-sm);
+  color: var(--color-fg-dim);
+}
+
 /* Spinner */
 .spinner {
   display: inline-block;
