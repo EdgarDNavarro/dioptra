@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getTool, tools } from './registry'
+
+// heic2any references `Worker` at import time, which jsdom lacks; the lazy
+// module pulls it in transitively via the converter pipeline.
+vi.mock('./tools/image-converter/core/heic', () => ({
+  convertHeic: vi.fn(async () => new Blob(['heic-png'], { type: 'image/png' })),
+}))
 
 describe('tool registry', () => {
   it('registers image-converter with plan free and canonical route', () => {

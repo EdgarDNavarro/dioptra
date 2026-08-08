@@ -5,6 +5,16 @@ import { routes } from './router'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { PlanProvider } from './providers/PlanProvider'
 
+// The lazy converter page imports heic2any, which references `Worker` at
+// import time (absent in jsdom); stub the HEIC and AVIF-probe boundaries so
+// the routing tests exercise the real page module.
+vi.mock('./tools/image-converter/core/heic', () => ({
+  convertHeic: vi.fn(async () => new Blob(['heic-png'], { type: 'image/png' })),
+}))
+vi.mock('./tools/image-converter/core/capabilities', () => ({
+  detectAvifSupport: vi.fn(async () => false),
+}))
+
 function stubMatchMedia(prefersDark: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -49,7 +59,7 @@ describe('app router', () => {
   it('renders a tool page at the canonical registry route with lazy content', async () => {
     renderAt('/tools/image-converter')
     expect(await screen.findByRole('heading', { level: 1, name: 'Image Converter' })).toBeInTheDocument()
-    expect(await screen.findByText(/Coming soon/)).toBeInTheDocument()
+    expect(await screen.findByText(/Drag images here or click to browse/)).toBeInTheDocument()
   })
 
   it('redirects the legacy /image-converter alias to the canonical route', async () => {
