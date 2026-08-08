@@ -73,8 +73,8 @@ describe('FileList', () => {
     expect(screen.getByText(/could not decode image/)).toBeInTheDocument()
   })
 
-  it('renders nothing for an empty batch', () => {
-    const { container } = render(<FileList files={[]} onRemove={() => {}} />)
-    expect(container.firstChild).toBeNull()
+  it('shows an empty state message when there are no files', () => {
+    render(<FileList files={[]} onRemove={() => {}} />)
+    expect(screen.getByText('No files yet — drop images above to get started')).toBeInTheDocument()
   })
 })

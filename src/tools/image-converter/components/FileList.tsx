@@ -24,7 +24,9 @@ interface FileListProps {
 
 /** Per-file status cards: pending → decoding → encoding → done/error (spec scenario). */
 export function FileList({ files, onRemove }: FileListProps) {
-  if (files.length === 0) return null
+  if (files.length === 0) {
+    return <p className="file-list__empty">No files yet — drop images above to get started</p>
+  }
 
   return (
     <ul className="file-list">
