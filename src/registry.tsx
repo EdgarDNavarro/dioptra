@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { MetadataWarning } from './tools/image-converter/components/MetadataWarning'
 
 export type ToolPlan = 'free' | 'pro'
 
@@ -17,6 +18,8 @@ export interface Tool {
   plan: ToolPlan
   route: string
   lazyComponent: () => Promise<{ default: ComponentType }>
+  /** Static header notice rendered in the ToolShell slot (design decision 9). */
+  metadataWarning?: ComponentType
 }
 
 function ImageConverterIcon({ size = 24 }: IconProps) {
@@ -47,6 +50,7 @@ const IMAGE_CONVERTER: Tool = {
   plan: 'free',
   route: '/tools/image-converter',
   lazyComponent: () => import('./tools/image-converter'),
+  metadataWarning: MetadataWarning,
 }
 
 export const tools: Tool[] = [IMAGE_CONVERTER]

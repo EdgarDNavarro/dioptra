@@ -60,6 +60,7 @@ describe('app router', () => {
     renderAt('/tools/image-converter')
     expect(await screen.findByRole('heading', { level: 1, name: 'Image Converter' })).toBeInTheDocument()
     expect(await screen.findByText(/Drag images here or click to browse/)).toBeInTheDocument()
+    expect(screen.getByText(/EXIF\/ICC metadata will be lost/)).toBeInTheDocument()
   })
 
   it('redirects the legacy /image-converter alias to the canonical route', async () => {

@@ -23,10 +23,11 @@ function ToolRoute() {
   const tool = getTool(toolId ?? '')
   if (!tool) return <Navigate to="/" replace />
   const ToolComponent = resolveLazyTool(tool)
+  const metadataWarning = tool.metadataWarning ? <tool.metadataWarning /> : null
   return (
     <ProRoute required={tool.plan}>
       <Suspense fallback={<Spinner />}>
-        <ToolShell tool={tool}>
+        <ToolShell tool={tool} metadataWarning={metadataWarning}>
           <ToolComponent />
         </ToolShell>
       </Suspense>

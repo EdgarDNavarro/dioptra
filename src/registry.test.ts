@@ -15,6 +15,7 @@ describe('tool registry', () => {
     expect(entry?.plan).toBe('free')
     expect(entry?.route).toBe('/tools/image-converter')
     expect(entry?.description.length).toBeGreaterThan(0)
+    expect(typeof entry?.metadataWarning).toBe('function')
   })
 
   it('has one tool with the expected id', () => {
