@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useConverter } from './useConverter'
 import type { CanvasSource } from './core/canvas'
+import { MAX_FILE_SIZE } from './core/limits'
 import type { EncodeOptions } from './core/pure'
 
 // heic2any references `Worker` at import time, which jsdom lacks; the HEIC
@@ -89,6 +90,31 @@ describe('useConverter batch management', () => {
 
     expect(result.current.files).toHaveLength(0)
     expect(result.current.batchError).toBe('no supported image files in selection')
+  })
+
+  it('rejects an oversized file immediately with a clear message', () => {
+    const { result } = renderHook(() => useConverter({ adapter: makeAdapter().adapter }))
+    const huge = new File([new ArrayBuffer(MAX_FILE_SIZE + 1)], 'huge.png', { type: 'image/png' })
+
+    act(() => {
+      result.current.addFiles([huge])
+    })
+
+    expect(result.current.files).toHaveLength(0)
+    expect(result.current.batchStatus).toBe('error')
+    expect(result.current.batchError).toBe('file exceeds 50 MB limit')
+  })
+
+  it('rejects the whole selection when any file in it is oversized', () => {
+    const { result } = renderHook(() => useConverter({ adapter: makeAdapter().adapter }))
+    const huge = new File([new ArrayBuffer(MAX_FILE_SIZE + 1)], 'huge.png', { type: 'image/png' })
+
+    act(() => {
+      result.current.addFiles([pngFile('ok.png'), huge])
+    })
+
+    expect(result.current.files).toHaveLength(0)
+    expect(result.current.batchError).toBe('file exceeds 50 MB limit')
   })
 
   it('ignores unsupported files inside a mixed selection', () => {

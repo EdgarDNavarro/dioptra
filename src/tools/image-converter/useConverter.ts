@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CanvasAdapter } from './core/canvas'
-import { LimitError, assertBatchLimits } from './core/limits'
+import { LimitError, assertBatchLimits, assertLimits } from './core/limits'
 import { createPipeline } from './core/pipeline'
 import type { ConversionResult } from './core/pipeline'
 import { detectFormat, isSupportedInput } from './core/pure'
@@ -240,6 +240,8 @@ export function useConverter({
       return
     }
     try {
+      // Reject oversized files immediately, before any queue work (task 5.3).
+      for (const file of supported) assertLimits(file)
       assertBatchLimits([...filesRef.current.map((file) => file.file), ...supported])
     } catch (error) {
       if (error instanceof LimitError) {
