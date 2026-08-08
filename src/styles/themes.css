@@ -1,0 +1,64 @@
+/* Dioptra theme tokens — Kanagawa palette (dragon dark + kanagawa light).
+   Themes are applied via the `data-theme` attribute on the root element. */
+
+:root {
+  /* shared scales */
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --shadow-1: 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.3);
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+
+/* Kanagawa Dragon — dark theme */
+[data-theme='dragon'] {
+  color-scheme: dark;
+  --color-bg: #1a1a2e;
+  --color-bg-alt: #22223a;
+  --color-fg: #c0c0c0;
+  --color-fg-dim: #6e6e8a;
+  --color-accent: #7e9cd8;
+  --color-gold: #c0a36e;
+  --color-purple: #957fb8;
+  --color-danger: #d27e99;
+  --color-success: #9ccf8d;
+  --color-cyan: #7aa89f;
+  --color-orange: #d4a25c;
+  --color-yellow: #e6c384;
+  /* derived: surface = elevated bg-alt, border = fg at low alpha */
+  --color-surface: var(--color-bg-alt);
+  --color-border: rgb(192 192 192 / 0.16);
+}
+
+/* Kanagawa — light (paper) theme */
+[data-theme='kanagawa'] {
+  color-scheme: light;
+  --color-bg: #f2ecbc;
+  --color-bg-alt: #e8e1b0;
+  --color-fg: #545464;
+  --color-fg-dim: #9090a0;
+  --color-accent: #5f83c4;
+  --color-gold: #9a7f4e;
+  --color-purple: #7a63a0;
+  --color-danger: #b75f7f;
+  --color-success: #5f8f52;
+  --color-cyan: #4f8a82;
+  --color-orange: #a8772e;
+  --color-yellow: #a8863a;
+  --color-surface: var(--color-bg-alt);
+  --color-border: rgb(84 84 100 / 0.25);
+}
