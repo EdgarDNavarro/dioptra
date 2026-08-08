@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Badge } from './Badge'
 import { Button } from './Button'
 import { Card } from './Card'
+import { Spinner } from './Spinner'
 
 describe('Button', () => {
   it('renders its label and fires onClick', async () => {
@@ -38,5 +40,29 @@ describe('Card', () => {
     )
     expect(screen.getByRole('heading', { name: 'Limits' })).toBeInTheDocument()
     expect(screen.getByText('50 MB per file')).toBeInTheDocument()
+  })
+})
+
+describe('Badge', () => {
+  it('renders its content with an explicit tone', () => {
+    render(<Badge tone="pro">Pro</Badge>)
+    expect(screen.getByText('Pro')).toBeInTheDocument()
+  })
+
+  it('defaults to the neutral tone and still renders its content', () => {
+    render(<Badge>Beta</Badge>)
+    expect(screen.getByText('Beta')).toBeInTheDocument()
+  })
+})
+
+describe('Spinner', () => {
+  it('exposes a loading status with its default label', () => {
+    render(<Spinner />)
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+  })
+
+  it('uses a custom label when provided', () => {
+    render(<Spinner label="Converting" />)
+    expect(screen.getByRole('status', { name: 'Converting' })).toBeInTheDocument()
   })
 })
