@@ -170,6 +170,22 @@ describe('ConverterPage wiring', () => {
     expect(encode.mock.calls[0][1]).toMatchObject({ mimeType: 'image/jpeg', backgroundColor: '#ffffff' })
   })
 
+  it('keeps alpha for WebP without prompting for a background color', async () => {
+    const { adapter, encode } = makeAdapter({ hasAlpha: true })
+    render(<ConverterPage adapter={adapter} />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
+    await user.click(screen.getByRole('option', { name: 'WebP' }))
+    dropFiles([pngFile('transparent.png')])
+
+    await user.click(screen.getByRole('button', { name: 'Convert' }))
+
+    await waitFor(() => expect(screen.getAllByText('Done')).toHaveLength(1))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(encode.mock.calls[0][1]).toMatchObject({ mimeType: 'image/webp' })
+    expect(encode.mock.calls[0][1].backgroundColor).toBeUndefined()
+  })
+
   it('shows an error card for a corrupt file and continues the batch', async () => {
     const { adapter } = makeAdapter({ failFile: 'b.png' })
     render(<ConverterPage adapter={adapter} />)
