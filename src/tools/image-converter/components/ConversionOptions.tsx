@@ -8,6 +8,8 @@ interface ConversionOptionsProps {
   quality: number
   onTargetFormatChange: (format: OutputFormat) => void
   onQualityChange: (quality: number) => void
+  /** Capability gate: AVIF is selectable only when the browser can encode it. */
+  avifEnabled?: boolean
   disabled?: boolean
 }
 
@@ -26,12 +28,13 @@ export function ConversionOptions({
   quality,
   onTargetFormatChange,
   onQualityChange,
+  avifEnabled = false,
   disabled,
 }: ConversionOptionsProps) {
   const options = SUPPORTED_OUTPUT_FORMATS.map((format) => ({
     value: format,
     label: FORMAT_LABELS[format],
-    ...(format === 'avif' ? { disabled: true, hint: AVIF_HINT } : {}),
+    ...(format === 'avif' && !avifEnabled ? { disabled: true, hint: AVIF_HINT } : {}),
   }))
 
   return (

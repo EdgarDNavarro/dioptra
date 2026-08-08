@@ -42,6 +42,17 @@ describe('ConversionOptions', () => {
     expect(onTargetFormatChange).not.toHaveBeenCalled()
   })
 
+  it('enables AVIF as a selectable option when the browser supports it', async () => {
+    const user = userEvent.setup()
+    const onTargetFormatChange = vi.fn()
+    renderOptions({ onTargetFormatChange, avifEnabled: true })
+    await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
+    const avif = screen.getByRole('option', { name: 'AVIF' })
+    expect(avif).toHaveAttribute('aria-disabled', 'false')
+    await user.click(avif)
+    expect(onTargetFormatChange).toHaveBeenCalledWith('avif')
+  })
+
   it('shows a quality slider for lossy formats and reflects the current value', () => {
     const onQualityChange = vi.fn()
     renderOptions({ targetFormat: 'jpeg', quality: 0.92, onQualityChange })
