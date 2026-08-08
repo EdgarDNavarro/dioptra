@@ -616,3 +616,192 @@ body {
   border: 1px solid var(--color-border);
   border-radius: var(--r-sm);
 }
+
+/* Converter page layout: options sidebar + main work area (task 5.1) */
+.converter-page {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) 1fr;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.converter-page__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  position: sticky;
+  top: var(--sp-4);
+}
+
+.converter-page__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.converter-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.converter-page__error {
+  margin: 0;
+  padding: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--color-danger);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--r-sm);
+}
+
+.converter-page__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* Batch progress (task 5.2) */
+.converter-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-sm);
+}
+
+.converter-progress__bar {
+  height: 6px;
+  border-radius: var(--r-sm);
+  background: var(--color-accent);
+  animation: progress-pulse 1.2s ease-in-out infinite;
+  transition: width 150ms ease;
+}
+
+.converter-progress__label {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes progress-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* File list empty state (task 6.2) */
+.file-list__empty {
+  margin: 0;
+  padding: var(--sp-5);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--color-fg-dim);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--r-md);
+}
+
+/* Output skeleton while the first conversion is in flight (task 6.2) */
+.converter-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.converter-skeleton__block {
+  height: 88px;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg, var(--color-surface), var(--color-bg-alt), var(--color-surface));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Motion (task 6.1) */
+.file-card {
+  animation: file-card-in 180ms ease-out;
+}
+
+@keyframes file-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.drop-zone {
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.drop-zone:hover:not(:focus-within) {
+  border-color: var(--color-accent);
+}
+
+/* Theme toggle transition (task 6.1) */
+body {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.app-shell__sidebar {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+/* Responsive: stack the converter page and app shell on narrow screens (task 6.2) */
+@media (max-width: 720px) {
+  .converter-page {
+    grid-template-columns: 1fr;
+  }
+
+  .converter-page__sidebar {
+    position: static;
+  }
+
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .app-shell__sidebar {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+/* Respect reduced-motion preferences (task 6.1) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
