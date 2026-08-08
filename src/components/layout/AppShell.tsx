@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
 import { useTheme } from '../../providers/ThemeProvider'
+import { tools } from '../../registry'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
 
 interface AppShellProps {
   children?: ReactNode
@@ -15,6 +16,18 @@ export function AppShell({ children }: AppShellProps) {
         <div className="app-shell__brand">Dioptra</div>
         <nav className="app-shell__nav" aria-label="Tools">
           <span className="app-shell__nav-heading">Tools</span>
+          {tools.map((tool) => (
+            <NavLink
+              key={tool.id}
+              to={tool.route}
+              className={({ isActive }) =>
+                isActive ? 'sidebar-link sidebar-link--active' : 'sidebar-link'
+              }
+            >
+              <tool.icon size={18} />
+              <span>{tool.name}</span>
+            </NavLink>
+          ))}
         </nav>
         <div className="app-shell__footer">
           <Button variant="ghost" size="sm" onClick={toggle}>
@@ -22,13 +35,7 @@ export function AppShell({ children }: AppShellProps) {
           </Button>
         </div>
       </aside>
-      <main className="app-shell__main">
-        {children ?? (
-          <Card>
-            <p className="app-shell__placeholder">Pick a tool to get started</p>
-          </Card>
-        )}
-      </main>
+      <main className="app-shell__main">{children ?? <Outlet />}</main>
     </div>
   )
 }

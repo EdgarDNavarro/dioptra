@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AppShell } from './AppShell'
@@ -20,11 +21,33 @@ function stubMatchMedia(prefersDark: boolean) {
   })
 }
 
-function renderShell(children?: React.ReactNode) {
+// Local fixture keeps this suite independent of the app router.
+const localRoutes = [
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <h2>Home content</h2> },
+      { path: 'tools/:toolId', element: <h2>Tool route</h2> },
+    ],
+  },
+]
+
+function renderShell(children?: React.ReactNode, initialPath = '/') {
   stubMatchMedia(false)
+  if (children) {
+    return render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <AppShell>{children}</AppShell>
+        </MemoryRouter>
+      </ThemeProvider>,
+    )
+  }
+  const router = createMemoryRouter(localRoutes, { initialEntries: [initialPath] })
   return render(
     <ThemeProvider>
-      <AppShell>{children}</AppShell>
+      <RouterProvider router={router} />
     </ThemeProvider>,
   )
 }
@@ -35,15 +58,28 @@ describe('AppShell', () => {
     delete document.documentElement.dataset.theme
   })
 
-  it('renders the brand and a placeholder in the main area', () => {
+  it('renders the brand and a registry-driven tool link in the sidebar', () => {
     renderShell()
     expect(screen.getByText('Dioptra')).toBeInTheDocument()
-    expect(screen.getByText('Pick a tool to get started')).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /Image Converter/ })
+    expect(link).toHaveAttribute('href', '/tools/image-converter')
   })
 
-  it('renders children in the main area', () => {
+  it('renders explicit children in the main area', () => {
     renderShell(<h2>My tool</h2>)
     expect(screen.getByRole('heading', { name: 'My tool' })).toBeInTheDocument()
+  })
+
+  it('renders the routed page in the main area via Outlet', () => {
+    renderShell()
+    expect(screen.getByRole('heading', { name: 'Home content' })).toBeInTheDocument()
+  })
+
+  it('highlights the sidebar link of the active route', async () => {
+    renderShell(undefined, '/tools/image-converter')
+    expect(screen.getByRole('heading', { name: 'Tool route' })).toBeInTheDocument()
+    const link = await screen.findByRole('link', { name: /Image Converter/ })
+    expect(link).toHaveAttribute('aria-current', 'page')
   })
 
   it('toggles the theme from the sidebar and persists it', async () => {

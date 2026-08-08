@@ -209,6 +209,52 @@ body {
   color: var(--color-fg-dim);
 }
 
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--color-fg);
+  text-decoration: none;
+  font-size: var(--fs-base);
+}
+
+.sidebar-link:hover {
+  background: var(--color-surface);
+}
+
+.sidebar-link--active {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+/* ToolShell */
+.tool-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 960px;
+}
+
+.tool-shell__header {
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tool-shell__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.tool-shell__warning {
+  margin-top: var(--sp-2);
+}
+
+.tool-shell__content {
+  flex: 1;
+}
+
 .app-shell__main {
   flex: 1;
   padding: var(--sp-5);
