@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(process.cwd(), 'src/styles/themes.css'), 'utf8')
+// Resolves against vitest's cwd, which is the project root.
+const css = readFileSync('src/styles/themes.css', 'utf8')
 
 function themeBlock(theme: string): string {
   return css.match(new RegExp(`\\[data-theme='${theme}'\\][\\s\\S]*?}`))?.[0] ?? ''
