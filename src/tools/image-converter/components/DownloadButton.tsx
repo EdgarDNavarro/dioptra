@@ -28,7 +28,7 @@ export function DownloadButton({
   }
 
   return (
-    <Button variant={variant} size={size} onClick={download}>
+    <Button variant={variant} size={size} onClick={download} className="cursor-target">
       {label}
     </Button>
   )

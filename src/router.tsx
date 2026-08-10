@@ -53,6 +53,8 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'tools/:toolId', element: <ToolRoute /> },
       { path: 'image-converter', element: <Navigate to="/tools/image-converter" replace /> },
+      { path: 'icon-generator', element: <Navigate to="/tools/icon-generator" replace /> },
+      { path: 'image-resizer', element: <Navigate to="/tools/image-resizer" replace /> },
       { path: 'upgrade', element: <UpgradePage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

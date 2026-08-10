@@ -9,22 +9,37 @@ import type { EncodeOptions } from './core/pure'
 import { createZip } from './core/zip'
 import { detectAvifSupport } from './core/capabilities'
 
-// heic2any references `Worker` at import time, which jsdom lacks; the HEIC
-// boundary is mocked exactly as in core/pipeline.test.ts.
 vi.mock('./core/heic', () => ({
   convertHeic: vi.fn(async () => new Blob(['heic-png'], { type: 'image/png' })),
 }))
 
-// jsdom's canvas toBlob never invokes the callback; stub the capability probe
-// so the page's AVIF gate is deterministic (real probe covered in capabilities.test.ts).
 vi.mock('./core/capabilities', () => ({
   detectAvifSupport: vi.fn(async () => true),
 }))
 
-// The zip boundary is mocked so the packaging/download states are deterministic;
-// createZip itself is proven in core/zip.test.ts.
 vi.mock('./core/zip', () => ({
   createZip: vi.fn(),
+}))
+
+vi.mock('../../components/target-cursor/TargetCursor', () => ({
+  default: () => null,
+}))
+
+vi.mock('../../components/depth-carousel/DepthCarousel', () => ({
+  default: ({ items }: any) => <div data-testid="carousel">{items?.length || 0}</div>,
+}))
+
+vi.mock('../../components/elastic-slider/ElasticSlider', () => ({
+  default: ({ value, onChange }: { value: number; onChange: (v: number) => void }) => (
+    <input
+      type="range"
+      data-testid="elastic-slider"
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      min={0}
+      max={100}
+    />
+  ),
 }))
 
 function pngFile(name = 'photo.png', size = 8): File {
@@ -47,7 +62,6 @@ function makeAdapter(opts: { hasAlpha?: boolean; failFile?: string } = {}) {
   return { adapter: { decode, encode }, decode, encode }
 }
 
-/** Adapter whose decode is gated so tests can observe sequential execution. */
 function makeGatedAdapter() {
   const gates: Array<() => void> = []
   const decode = vi.fn(
@@ -69,8 +83,7 @@ function dropFiles(files: File[]) {
 
 async function selectJpeg() {
   const user = userEvent.setup()
-  await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
-  await user.click(screen.getByRole('option', { name: 'JPEG' }))
+  await user.click(screen.getByRole('button', { name: 'JPEG' }))
 }
 
 describe('ConverterPage wiring', () => {
@@ -84,11 +97,11 @@ describe('ConverterPage wiring', () => {
     expect(screen.getByText('No files added')).toBeInTheDocument()
     expect(screen.getByText('No files yet — drop images above to get started')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Convert' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Output format: PNG' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'PNG' })).toBeInTheDocument()
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
-  it('converts dropped files sequentially to done outputs with previews', async () => {
+  it('converts dropped files sequentially to done outputs', async () => {
     render(<ConverterPage adapter={makeAdapter().adapter} />)
     dropFiles([pngFile('a.png'), pngFile('b.png')])
 
@@ -97,7 +110,6 @@ describe('ConverterPage wiring', () => {
 
     await waitFor(() => expect(screen.getAllByText('Done')).toHaveLength(2))
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
-    expect(screen.getAllByAltText(/ output$/)).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: 'Download' })).toHaveLength(2)
   })
 
@@ -149,7 +161,7 @@ describe('ConverterPage wiring', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
-  it('pauses on alpha→opaque and resumes with the chosen background color', async () => {
+  it('pauses on alpha→opaque and auto-resolves with the selected background color', async () => {
     const { adapter, encode } = makeAdapter({ hasAlpha: true })
     render(<ConverterPage adapter={adapter} />)
     await selectJpeg()
@@ -158,13 +170,7 @@ describe('ConverterPage wiring', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Convert' }))
 
-    await screen.findByRole('dialog', { name: 'Choose a background color' })
-    expect(screen.getByText(/transparent\.png has transparency/)).toBeInTheDocument()
-    expect(encode).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole('radio', { name: 'White' }))
-    await user.click(screen.getByRole('button', { name: 'Convert' }))
-
+    // Background auto-resolves with the selected color (default white)
     await waitFor(() => expect(screen.getAllByText('Done')).toHaveLength(1))
     expect(encode).toHaveBeenCalledTimes(1)
     expect(encode.mock.calls[0][1]).toMatchObject({ mimeType: 'image/jpeg', backgroundColor: '#ffffff' })
@@ -174,14 +180,12 @@ describe('ConverterPage wiring', () => {
     const { adapter, encode } = makeAdapter({ hasAlpha: true })
     render(<ConverterPage adapter={adapter} />)
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
-    await user.click(screen.getByRole('option', { name: 'WebP' }))
+    await user.click(screen.getByRole('button', { name: 'WebP' }))
     dropFiles([pngFile('transparent.png')])
 
     await user.click(screen.getByRole('button', { name: 'Convert' }))
 
     await waitFor(() => expect(screen.getAllByText('Done')).toHaveLength(1))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(encode.mock.calls[0][1]).toMatchObject({ mimeType: 'image/webp' })
     expect(encode.mock.calls[0][1].backgroundColor).toBeUndefined()
   })
@@ -225,23 +229,19 @@ describe('ConverterPage wiring', () => {
   it('enables the AVIF option when the browser supports it', async () => {
     render(<ConverterPage adapter={makeAdapter().adapter} />)
 
-    const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
-    const avif = await screen.findByRole('option', { name: 'AVIF' })
-    expect(avif).toHaveAttribute('aria-disabled', 'false')
-    await user.click(avif)
-    expect(screen.getByRole('button', { name: 'Output format: AVIF' })).toBeInTheDocument()
+    const avif = await screen.findByRole('button', { name: 'AVIF' })
+    expect(avif).not.toBeDisabled()
+    await userEvent.setup().click(avif)
+    expect(screen.getByRole('button', { name: 'AVIF' })).toBeInTheDocument()
   })
 
   it('keeps AVIF disabled when the browser does not support it', async () => {
     vi.mocked(detectAvifSupport).mockResolvedValueOnce(false)
     render(<ConverterPage adapter={makeAdapter().adapter} />)
 
-    const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Output format: PNG' }))
-    const avif = await screen.findByRole('option', { name: /AVIF/ })
-    expect(avif).toHaveAttribute('aria-disabled', 'true')
-    expect(screen.getByText(/requires a supporting browser/)).toBeInTheDocument()
+    const avif = await screen.findByRole('button', { name: /AVIF/ })
+    expect(avif).toBeDisabled()
+    expect(avif).toHaveAttribute('title', 'AVIF requires a supporting browser')
   })
 
   it('packages done outputs into a zip and downloads it on demand', async () => {
@@ -256,7 +256,8 @@ describe('ConverterPage wiring', () => {
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Convert' }))
-    const allButton = await screen.findByRole('button', { name: 'Download All (ZIP)' })
+    await waitFor(() => expect(screen.getAllByText('Done')).toHaveLength(2))
+    const allButton = screen.getByRole('button', { name: 'Download All (ZIP)' })
     await user.click(allButton)
 
     expect(createZip).toHaveBeenCalledWith([

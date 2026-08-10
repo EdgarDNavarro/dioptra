@@ -1,12 +1,42 @@
-/* Dioptra theme tokens — Kanagawa palette (dragon dark + kanagawa light).
-   Themes are applied via the `data-theme` attribute on the root element. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ============================================================
+   Dioptra — Dark Modern Theme
+   ============================================================ */
 
 :root {
-  /* shared scales */
-  --fs-sm: 0.8125rem;
-  --fs-base: 0.9375rem;
+  /* ---- Palette ---- */
+  --bg-body: #120f17;
+  --bg-card: #1b1722;
+  --bg-elevated: #1b1722;
+  --bg-hover: #373044;
+  --border-primary: #2f293a;
+  --border-secondary: #2f293a;
+  --border-subtle: #2f293a;
+  --color-primary: #a855f7;
+  --color-accent: #b497cf;
+  --color-accent-muted: #b497cf;
+  --text-primary: #fff;
+  --text-secondary: #f5f5f5;
+  --text-muted: #aaa;
+  --text-dimmed: #a1a1aa;
+  --text-link: #fff;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
   --fs-lg: 1.125rem;
-  --fs-xl: 1.5rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
+  --fs-4xl: 2.5rem;
+  --fs-5xl: 3.5rem;
+
+  /* ---- Spacing ---- */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -15,50 +45,38 @@
   --sp-6: 2rem;
   --sp-7: 3rem;
   --sp-8: 4rem;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --shadow-1: 0 1px 3px rgb(0 0 0 / 0.25);
-  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.3);
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, Consolas, monospace;
-}
+  --sp-10: 6rem;
+  --sp-12: 8rem;
 
-/* Kanagawa Dragon — dark theme */
-[data-theme='dragon'] {
-  color-scheme: dark;
-  --color-bg: #1a1a2e;
-  --color-bg-alt: #22223a;
-  --color-fg: #c0c0c0;
-  --color-fg-dim: #6e6e8a;
-  --color-accent: #7e9cd8;
-  --color-gold: #c0a36e;
-  --color-purple: #957fb8;
-  --color-danger: #d27e99;
-  --color-success: #9ccf8d;
-  --color-cyan: #7aa89f;
-  --color-orange: #d4a25c;
-  --color-yellow: #e6c384;
-  /* derived: surface = elevated bg-alt, border = fg at low alpha */
-  --color-surface: var(--color-bg-alt);
-  --color-border: rgb(192 192 192 / 0.16);
-}
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 
-/* Kanagawa — light (paper) theme */
-[data-theme='kanagawa'] {
-  color-scheme: light;
-  --color-bg: #f2ecbc;
-  --color-bg-alt: #e8e1b0;
-  --color-fg: #545464;
-  --color-fg-dim: #9090a0;
-  --color-accent: #5f83c4;
-  --color-gold: #9a7f4e;
-  --color-purple: #7a63a0;
-  --color-danger: #b75f7f;
-  --color-success: #5f8f52;
-  --color-cyan: #4f8a82;
-  --color-orange: #a8772e;
-  --color-yellow: #a8863a;
-  --color-surface: var(--color-bg-alt);
-  --color-border: rgb(84 84 100 / 0.25);
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+  --shadow-glow: 0 0 40px rgba(168,85,247,0.15);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* ---- Backward compat ---- */
+  --color-bg: var(--bg-body);
+  --color-bg-alt: var(--bg-card);
+  --color-surface: var(--bg-elevated);
+  --color-fg: var(--text-primary);
+  --color-fg-dim: var(--text-dimmed);
+  --color-accent: var(--color-primary);
+  --color-accent-dim: var(--color-accent-muted);
+  --color-border: var(--border-subtle);
+  --color-border-strong: var(--border-primary);
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+  --color-gold: #fbbf24;
 }

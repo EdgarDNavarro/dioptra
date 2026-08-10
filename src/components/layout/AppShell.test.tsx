@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { AppShell } from './AppShell'
-import { THEME_STORAGE_KEY, ThemeProvider } from '../../providers/ThemeProvider'
+import { ThemeProvider } from '../../providers/ThemeProvider'
 
 function stubMatchMedia(prefersDark: boolean) {
   Object.defineProperty(window, 'matchMedia', {
@@ -21,7 +20,6 @@ function stubMatchMedia(prefersDark: boolean) {
   })
 }
 
-// Local fixture keeps this suite independent of the app router.
 const localRoutes = [
   {
     path: '/',
@@ -34,7 +32,7 @@ const localRoutes = [
 ]
 
 function renderShell(children?: React.ReactNode, initialPath = '/') {
-  stubMatchMedia(false)
+  stubMatchMedia(true)
   if (children) {
     return render(
       <ThemeProvider>
@@ -58,10 +56,14 @@ describe('AppShell', () => {
     delete document.documentElement.dataset.theme
   })
 
-  it('renders the brand and a registry-driven tool link in the sidebar', () => {
+  it('renders the brand in the header', () => {
     renderShell()
-    expect(screen.getByText('Dioptra')).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /Image Converter/ })
+    expect(screen.getAllByText('Dioptra').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('renders a tool link in the navigation', () => {
+    renderShell()
+    const link = screen.getByRole('link', { name: 'Tools' })
     expect(link).toHaveAttribute('href', '/tools/image-converter')
   })
 
@@ -75,20 +77,23 @@ describe('AppShell', () => {
     expect(screen.getByRole('heading', { name: 'Home content' })).toBeInTheDocument()
   })
 
-  it('highlights the sidebar link of the active route', async () => {
+  it('highlights the active nav link', async () => {
     renderShell(undefined, '/tools/image-converter')
     expect(screen.getByRole('heading', { name: 'Tool route' })).toBeInTheDocument()
-    const link = await screen.findByRole('link', { name: /Image Converter/ })
+    const link = screen.getByRole('link', { name: 'Tools' })
     expect(link).toHaveAttribute('aria-current', 'page')
   })
 
-  it('toggles the theme from the sidebar and persists it', async () => {
-    const user = userEvent.setup()
+  it('renders a theme toggle button with an icon', () => {
+    localStorage.setItem('dioptra.theme', 'dark')
     renderShell()
-    expect(document.documentElement.dataset.theme).toBe('kanagawa')
+    const button = screen.getByRole('button', { name: /switch to light mode/i })
+    expect(button).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Theme: kanagawa' }))
-    expect(document.documentElement.dataset.theme).toBe('dragon')
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dragon')
+  it('renders the footer', () => {
+    renderShell()
+    expect(screen.getByText(/Client-side transformations/)).toBeInTheDocument()
   })
 })

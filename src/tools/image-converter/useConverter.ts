@@ -99,7 +99,7 @@ function nextState(entry: FileState, result: ConversionResult): FileState {
 export function useConverter({
   adapter,
   initialTargetFormat = 'png',
-  initialQuality = 0.92,
+  initialQuality = 1,
 }: UseConverterOptions): UseConverterResult {
   const [files, setFiles] = useState<FileState[]>([])
   const [batchStatus, setBatchStatus] = useState<BatchStatus>('idle')

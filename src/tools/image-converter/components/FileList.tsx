@@ -31,7 +31,7 @@ export function FileList({ files, onRemove }: FileListProps) {
   return (
     <ul className="file-list">
       {files.map((file) => (
-        <li key={file.id} className="file-card">
+        <li key={file.id} className="file-card ">
           {file.preview && (
             <img className="file-card__thumb" src={file.preview} alt={file.file.name} />
           )}
@@ -45,7 +45,7 @@ export function FileList({ files, onRemove }: FileListProps) {
           <Badge>{STATUS_LABELS[file.status]}</Badge>
           <button
             type="button"
-            className="file-card__remove"
+            className="file-card__remove cursor-target"
             aria-label={`Remove ${file.file.name}`}
             onClick={() => onRemove(file.id)}
           >

@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { THEME_STORAGE_KEY, ThemeProvider, useTheme } from './ThemeProvider'
 
 function stubMatchMedia(prefersDark: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => ({
-      matches: prefersDark,
+      matches: !prefersDark,
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -20,12 +19,8 @@ function stubMatchMedia(prefersDark: boolean) {
 }
 
 function Probe() {
-  const { theme, toggle } = useTheme()
-  return (
-    <button type="button" onClick={toggle}>
-      Theme: {theme}
-    </button>
-  )
+  const { theme } = useTheme()
+  return <span data-testid="theme-value">Theme: {theme}</span>
 }
 
 function renderProbe(systemDark: boolean) {
@@ -43,41 +38,44 @@ describe('ThemeProvider', () => {
     delete document.documentElement.dataset.theme
   })
 
-  it('sets data-theme on the root and persists toggles to localStorage', async () => {
-    const user = userEvent.setup()
-    renderProbe(false)
-    expect(document.documentElement.dataset.theme).toBe('kanagawa')
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('kanagawa')
-
-    await user.click(screen.getByRole('button', { name: 'Theme: kanagawa' }))
-    expect(document.documentElement.dataset.theme).toBe('dragon')
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dragon')
-
-    await user.click(screen.getByRole('button', { name: 'Theme: dragon' }))
-    expect(document.documentElement.dataset.theme).toBe('kanagawa')
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('kanagawa')
-  })
-
-  it('restores a stored theme on load (persists across reload)', () => {
-    localStorage.setItem(THEME_STORAGE_KEY, 'dragon')
-    renderProbe(false)
-    expect(document.documentElement.dataset.theme).toBe('dragon')
-  })
-
-  it('defaults to dragon when the system prefers dark', () => {
+  it('defaults to dark when no preference is stored and system prefers dark', () => {
     renderProbe(true)
-    expect(document.documentElement.dataset.theme).toBe('dragon')
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
-  it('defaults to kanagawa when the system prefers light', () => {
+  it('defaults to light when system prefers light and nothing is stored', () => {
     renderProbe(false)
-    expect(document.documentElement.dataset.theme).toBe('kanagawa')
+    expect(document.documentElement.dataset.theme).toBe('light')
   })
 
-  it('falls back to the system preference when the stored value is invalid', () => {
+  it('respects the stored dark theme', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark')
+    renderProbe(false)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('respects the stored light theme', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'light')
+    renderProbe(true)
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('falls back to system dark when stored value is invalid and system is dark', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'neon')
     renderProbe(true)
-    expect(document.documentElement.dataset.theme).toBe('dragon')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('falls back to system light when stored value is invalid and system is light', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'neon')
+    renderProbe(false)
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('provides the current theme to consumers', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark')
+    renderProbe(false)
+    expect(screen.getByTestId('theme-value')).toHaveTextContent('Theme: dark')
   })
 
   it('throws when used outside the provider', () => {

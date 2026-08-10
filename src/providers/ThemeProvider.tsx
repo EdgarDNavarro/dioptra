@@ -8,32 +8,27 @@ import {
   type ReactNode,
 } from 'react'
 
-export type Theme = 'dragon' | 'kanagawa'
+export type Theme = 'dark' | 'light'
 
 export const THEME_STORAGE_KEY = 'dioptra.theme'
 
 interface ThemeContextValue {
   theme: Theme
-  toggle: () => void
+  toggleTheme: () => void
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-function resolveStoredTheme(): Theme | null {
-  const stored = localStorage.getItem(THEME_STORAGE_KEY)
-  return stored === 'dragon' || stored === 'kanagawa' ? stored : null
-}
-
-function systemTheme(): Theme {
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-  return prefersDark ? 'dragon' : 'kanagawa'
+function getSystemTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark'
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
 
 function getInitialTheme(): Theme {
-  const theme = resolveStoredTheme() ?? systemTheme()
-  // Apply before first paint to avoid a flash of the wrong theme.
-  document.documentElement.dataset.theme = theme
-  return theme
+  if (typeof window === 'undefined') return 'dark'
+  const stored = localStorage.getItem(THEME_STORAGE_KEY)
+  if (stored === 'dark' || stored === 'light') return stored
+  return getSystemTheme()
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -44,11 +39,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   }, [theme])
 
-  const toggle = useCallback(() => {
-    setTheme((current) => (current === 'dragon' ? 'kanagawa' : 'dragon'))
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }, [])
 
-  const value = useMemo(() => ({ theme, toggle }), [theme, toggle])
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

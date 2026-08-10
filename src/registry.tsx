@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { Image, FileText, Crop, AppWindow } from 'lucide-react'
 import { MetadataWarning } from './tools/image-converter/components/MetadataWarning'
 
 export type ToolPlan = 'free' | 'pro'
@@ -18,42 +19,65 @@ export interface Tool {
   plan: ToolPlan
   route: string
   lazyComponent: () => Promise<{ default: ComponentType }>
-  /** Static header notice rendered in the ToolShell slot (design decision 9). */
   metadataWarning?: ComponentType
-}
-
-function ImageConverterIcon({ size = 24 }: IconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h11M11 3l4 4-4 4" />
-      <path d="M20 17H9M13 13l-4 4 4 4" />
-    </svg>
-  )
+  comingSoon?: boolean
 }
 
 const IMAGE_CONVERTER: Tool = {
   id: 'image-converter',
   slug: 'image-converter',
   name: 'Image Converter',
-  description: 'Convert PNG, JPEG, WebP, and AVIF images right in your browser.',
-  icon: ImageConverterIcon,
+  description: 'Transform PNG, JPEG, WebP, and AVIF — warm conversions right in your browser.',
+  icon: Image,
   plan: 'free',
   route: '/tools/image-converter',
   lazyComponent: () => import('./tools/image-converter'),
   metadataWarning: MetadataWarning,
 }
 
-export const tools: Tool[] = [IMAGE_CONVERTER]
+const PDF_COMPRESSOR: Tool = {
+  id: 'pdf-compressor',
+  slug: 'pdf-compressor',
+  name: 'PDF Compressor',
+  description: 'Shrink PDFs without losing fidelity. Everything stays local.',
+  icon: FileText,
+  plan: 'free',
+  route: '',
+  lazyComponent: async () => ({ default: () => null }),
+  comingSoon: true,
+}
+
+const IMAGE_RESIZER: Tool = {
+  id: 'image-resizer',
+  slug: 'image-resizer',
+  name: 'Image Resizer',
+  description: 'Rescale to exact dimensions. Batch processing keeps your flow warm.',
+  icon: Crop,
+  plan: 'free',
+  route: '/tools/image-resizer',
+  lazyComponent: () => import('./tools/image-resizer'),
+  metadataWarning: MetadataWarning,
+}
+
+const ICON_GENERATOR: Tool = {
+  id: 'icon-generator',
+  slug: 'icon-generator',
+  name: 'Icon Generator',
+  description: 'Craft app icons at classic sizes. 16x16 through 1024x1024.',
+  icon: AppWindow,
+  plan: 'free',
+  route: '/tools/icon-generator',
+  lazyComponent: () => import('./tools/icon-generator'),
+  metadataWarning: MetadataWarning,
+}
+
+export const tools: Tool[] = [IMAGE_CONVERTER, ICON_GENERATOR, IMAGE_RESIZER]
+
+const comingSoonTools: Tool[] = [PDF_COMPRESSOR]
+
+export function getComingSoonTools(): Tool[] {
+  return comingSoonTools
+}
 
 export function getTool(id: string): Tool | undefined {
   return tools.find((tool) => tool.id === id)

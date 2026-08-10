@@ -5,6 +5,19 @@ import { routes } from './router'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { PlanProvider } from './providers/PlanProvider'
 
+vi.mock('./components/balatro/Balatro', () => ({
+  default: () => null,
+}))
+vi.mock('./components/molten-metal/MoltenMetal', () => ({
+  default: () => null,
+}))
+vi.mock('./components/topography/Topography', () => ({
+  default: () => null,
+}))
+vi.mock('./components/stroke-text/StrokeText', () => ({
+  default: () => null,
+}))
+
 // The lazy converter page imports heic2any, which references `Worker` at
 // import time (absent in jsdom); stub the HEIC and AVIF-probe boundaries so
 // the routing tests exercise the real page module.
@@ -13,6 +26,15 @@ vi.mock('./tools/image-converter/core/heic', () => ({
 }))
 vi.mock('./tools/image-converter/core/capabilities', () => ({
   detectAvifSupport: vi.fn(async () => false),
+}))
+vi.mock('./components/target-cursor/TargetCursor', () => ({
+  default: () => null,
+}))
+vi.mock('./components/depth-carousel/DepthCarousel', () => ({
+  default: ({ items }: any) => <div data-testid="carousel">{items?.length || 0}</div>,
+}))
+vi.mock('./components/elastic-slider/ElasticSlider', () => ({
+  default: ({ value }: { value: number }) => <span data-testid="elastic-slider">{value}</span>,
 }))
 
 function stubMatchMedia(prefersDark: boolean) {
@@ -54,6 +76,34 @@ describe('app router', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Tools' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Image Converter' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Icon Generator' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Image Resizer' })).toBeInTheDocument()
+  })
+
+  it('renders the icon generator tool page at the canonical route', async () => {
+    renderAt('/tools/icon-generator')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Icon Generator' })).toBeInTheDocument()
+    expect(await screen.findByText(/Drop an image or click to browse/)).toBeInTheDocument()
+    expect(screen.getByText(/EXIF\/ICC metadata will be lost/)).toBeInTheDocument()
+  })
+
+  it('redirects the legacy /icon-generator alias to the canonical route', async () => {
+    const router = renderAt('/icon-generator')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Icon Generator' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/tools/icon-generator')
+  })
+
+  it('renders the image resizer tool page at the canonical route', async () => {
+    renderAt('/tools/image-resizer')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Image Resizer' })).toBeInTheDocument()
+    expect(await screen.findByText(/Drop images here or click to browse/)).toBeInTheDocument()
+    expect(screen.getByText(/EXIF\/ICC metadata will be lost/)).toBeInTheDocument()
+  })
+
+  it('redirects the legacy /image-resizer alias to the canonical route', async () => {
+    const router = renderAt('/image-resizer')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Image Resizer' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/tools/image-resizer')
   })
 
   it('renders a tool page at the canonical registry route with lazy content', async () => {
