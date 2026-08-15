@@ -1,5 +1,6 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { DIMENSION_PRESETS, MAX_DIMENSION, MIN_DIMENSION } from '../core/pure'
+import { Pill } from '../../../components/ui/Pill'
 import type { DimensionPreset } from '../core/pure'
 
 interface DimensionInputsProps {
@@ -121,32 +122,13 @@ export function DimensionInputs({ width, height, onChange, error }: DimensionInp
 
       <div style={{ display: 'flex', gap: 'var(--sp-1, 0.25rem)', flexWrap: 'wrap' }}>
         {DIMENSION_PRESETS.map((preset) => (
-          <button
+          <Pill
             key={preset.label}
-            type="button"
-            onClick={() => handlePreset(preset)}
-            className="cursor-target"
-            style={{
-              padding: 'var(--sp-1, 0.25rem) var(--sp-2, 0.5rem)',
-              borderRadius: 'var(--radius-full, 9999px)',
-              border: '1px solid var(--border-primary, #2f293a)',
-              background: 'transparent',
-              color: 'var(--text-dimmed, #a1a1aa)',
-              fontSize: 'var(--fs-xs, 0.75rem)',
-              fontFamily: 'var(--font-mono)',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--color-primary, #a855f7)'
-              e.currentTarget.style.color = 'var(--color-primary, #a855f7)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border-primary, #2f293a)'
-              e.currentTarget.style.color = 'var(--text-dimmed, #a1a1aa)'
-            }}
+            variant="chip"
+            onSelect={() => handlePreset(preset)}
           >
             {preset.label}
-          </button>
+          </Pill>
         ))}
       </div>
     </div>

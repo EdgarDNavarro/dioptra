@@ -9,7 +9,7 @@
 .depth-carousel__stage { position: absolute; inset: 0; transform-style: preserve-3d; }
 .depth-carousel__card {
   position: absolute; top: 50%; left: 50%; transform-origin: center center; overflow: hidden;
-  background: #0b0d12;
+  background: var(--bg-card, #0b0d12);
   box-shadow: 0 30px 60px -20px rgba(0,0,0,0.65), 0 8px 20px -10px rgba(0,0,0,0.5);
   will-change: transform, opacity, filter; cursor: pointer;
   transform: translate(-50%, -50%);

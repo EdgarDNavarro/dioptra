@@ -1,52 +1,46 @@
 import type { ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { Sun, Moon, Wrench } from 'lucide-react'
-import { useTheme } from '../../providers/ThemeProvider'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Wrench } from 'lucide-react'
+import { getTool } from '../../registry'
+import { ToolsMenu } from '../tools-menu/ToolsMenu'
+import TargetCursor from '../target-cursor/TargetCursor'
 
 interface AppShellProps { children?: ReactNode }
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/tools/image-converter', label: 'Tools' },
 ]
 
 export function AppShell({ children }: AppShellProps) {
-  const { theme, toggleTheme } = useTheme()
-  const ThemeIcon = theme === 'dark' ? Sun : Moon
-  const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+  const location = useLocation()
+  const toolId = location.pathname.startsWith('/tools/') ? location.pathname.split('/')[2] : null
+  const tool = toolId ? getTool(toolId) : null
 
   return (
-    <div className="app-shell">
+    <div>
+      <TargetCursor />
       <header className="site-header">
         <div className="site-header__inner">
           <NavLink to="/" className="site-header__brand" aria-label="Dioptra home">
             <Wrench size={20} aria-hidden="true" />
             <span>Dioptra</span>
           </NavLink>
+
           <nav className="site-header__nav" aria-label="Main navigation">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                end={link.to === '/'}
+                end
                 className={({ isActive }) =>
-                  `${isActive ? 'header-link header-link--active' : 'header-link'}`
+                  `${isActive ? 'header-link header-link--active cursor-target' : 'header-link cursor-target'}`
                 }
               >
                 {link.label}
               </NavLink>
             ))}
+            <ToolsMenu />
           </nav>
-          <div className="site-header__actions">
-            <button
-              type="button"
-              className="theme-toggle-btn"
-              onClick={toggleTheme}
-              aria-label={themeLabel}
-            >
-              <ThemeIcon size={16} aria-hidden="true" />
-            </button>
-          </div>
         </div>
       </header>
       <main className="app-main">{children ?? <Outlet />}</main>

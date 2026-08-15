@@ -5,7 +5,7 @@ import { ToolShell } from './components/layout/ToolShell'
 import { HomePage } from './components/HomePage'
 import { ProRoute } from './providers/PlanProvider'
 import { getTool, type Tool } from './registry'
-import { Spinner } from './components/ui/Spinner'
+import { ToolSkeleton } from './components/layout/ToolSkeleton'
 
 // React.lazy must not be called per render; cache one lazy component per tool.
 const lazyCache = new Map<string, LazyExoticComponent<ComponentType>>()
@@ -26,7 +26,7 @@ function ToolRoute() {
   const metadataWarning = tool.metadataWarning ? <tool.metadataWarning /> : null
   return (
     <ProRoute required={tool.plan}>
-      <Suspense fallback={<Spinner />}>
+      <Suspense fallback={<ToolSkeleton />}>
         <ToolShell tool={tool} metadataWarning={metadataWarning}>
           <ToolComponent />
         </ToolShell>

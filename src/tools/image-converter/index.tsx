@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { DownloadButton } from "./components/DownloadButton";
 import { DropZone } from "./components/DropZone";
 import { FileList } from "./components/FileList";
+import { Pill } from "../../components/ui/Pill";
 import { BrowserCanvasAdapter } from "./core/canvas";
 import type { CanvasAdapter } from "./core/canvas";
 import { detectAvifSupport } from "./core/capabilities";
@@ -11,9 +12,7 @@ import { createZip } from "./core/zip";
 import { useConverter } from "./useConverter";
 import { SUPPORTED_OUTPUT_FORMATS } from "./core/pure";
 import type { OutputFormat } from "./core/pure";
-import { PRESET_BACKGROUNDS } from "./components/BackgroundColorDialog";
 import DepthCarousel from "../../components/depth-carousel/DepthCarousel";
-import TargetCursor from "../../components/target-cursor/TargetCursor";
 import ElasticSlider from "../../components/elastic-slider/ElasticSlider";
 
 const defaultAdapter = new BrowserCanvasAdapter();
@@ -155,7 +154,7 @@ export function ConverterPage({
 
     return (
         <>
-            <TargetCursor cursorColor="#a855f7" />
+
             <div
                 style={{
                     margin: "0 auto",
@@ -166,6 +165,7 @@ export function ConverterPage({
                     gap: "var(--sp-6)"
                 }}
             >
+
                 <div
                   style={{
                     flex: 1
@@ -204,44 +204,16 @@ export function ConverterPage({
                               const isAvif = format === "avif";
                               const disabled = isAvif && !avifEnabled;
                               return (
-                                  <button
+                                  <Pill
                                       key={format}
-                                      type="button"
-                                      className="cursor-target"
+                                      variant="outline"
+                                      selected={format === targetFormat}
                                       disabled={disabled || converting}
-                                      title={
-                                          disabled
-                                              ? "AVIF requires a supporting browser"
-                                              : undefined
-                                      }
-                                      onClick={() => setTargetFormat(format)}
-                                      style={{
-                                          padding: "var(--sp-2) var(--sp-4)",
-                                          borderRadius: "var(--radius-full)",
-                                          border:
-                                              format === targetFormat
-                                                  ? "2px solid var(--color-primary)"
-                                                  : "1px solid var(--border-subtle)",
-                                          background:
-                                              format === targetFormat
-                                                  ? "rgba(168,85,247,0.15)"
-                                                  : "var(--bg-elevated)",
-                                          color: disabled
-                                              ? "var(--text-dimmed)"
-                                              : format === targetFormat
-                                                ? "var(--color-primary)"
-                                                : "var(--text-primary)",
-                                          cursor: "none",
-                                          fontSize: "var(--fs-sm)",
-                                          fontWeight:
-                                              format === targetFormat ? 600 : 500,
-                                          opacity: disabled ? 0.5 : 1,
-                                          transition:
-                                              "all var(--transition-fast)",
-                                      }}
+                                      hint={disabled ? "Browser not supported" : undefined}
+                                      onSelect={() => setTargetFormat(format)}
                                   >
                                       {FORMAT_LABELS[format]}
-                                  </button>
+                                  </Pill>
                               );
                           })}
                       </div>
@@ -259,7 +231,7 @@ export function ConverterPage({
                               >
                                   Quality
                               </label>
-                              <div style={{ margin: "0 var(--sp-8) var(--sp-3) var(--sp-8)" }}>
+                              <div style={{ margin: "0 var(--sp-3) var(--sp-3) var(--sp-3)" }}>
                                   <ElasticSlider
                                       value={Math.round(quality * 100)}
                                       onChange={(v) => setQuality(v / 100)}
@@ -300,7 +272,11 @@ export function ConverterPage({
                                           gap: "var(--sp-2)",
                                       }}
                                   >
-                                      {PRESET_BACKGROUNDS.map((swatch) => (
+                                      {[
+                                        { label: 'White', value: '#ffffff' },
+                                        { label: 'Black', value: '#000000' },
+                                        { label: 'Gray', value: '#808080' },
+                                      ].map((swatch) => (
                                           <button
                                               key={swatch.value}
                                               type="button"

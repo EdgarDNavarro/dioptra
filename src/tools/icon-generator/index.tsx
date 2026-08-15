@@ -1,9 +1,9 @@
-import { useCallback, useRef } from 'react'
-import { Download, Upload, RotateCcw } from 'lucide-react'
+import { useCallback } from 'react'
+import { Download, RotateCcw } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
-import TargetCursor from '../../components/target-cursor/TargetCursor'
 import { MetadataWarning } from '../image-converter/components/MetadataWarning'
+import { DropZone } from '../image-converter/components/DropZone'
 import { createZip } from '../image-converter/core/zip'
 import { SizeGrid } from './components/SizeGrid'
 import { BrowserIconCanvasAdapter } from './core/canvas'
@@ -19,12 +19,10 @@ interface IconGeneratorPageProps {
 
 export function IconGeneratorPage({ adapter = defaultAdapter }: IconGeneratorPageProps) {
   const { state, process, reset } = useIconGenerator(adapter)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleFile = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0]
-      if (file) process(file)
+  const handleFiles = useCallback(
+    (files: File[]) => {
+      if (files.length > 0) process(files[0])
     },
     [process],
   )
@@ -70,7 +68,6 @@ export function IconGeneratorPage({ adapter = defaultAdapter }: IconGeneratorPag
 
   return (
     <div style={{ position: 'relative' }}>
-      <TargetCursor />
 
       <div
         style={{
@@ -87,55 +84,7 @@ export function IconGeneratorPage({ adapter = defaultAdapter }: IconGeneratorPag
 
         {/* Idle state: upload */}
         {state.phase === 'idle' && (
-          <div
-            style={{
-              border: '2px dashed var(--border-primary, #2f293a)',
-              borderRadius: 'var(--radius-lg, 0.75rem)',
-              padding: 'var(--sp-12, 3rem) var(--sp-6, 1.5rem)',
-              textAlign: 'center',
-              transition: 'border-color 0.2s',
-              background: 'var(--bg-card, #1b1722)',
-            }}
-            onClick={() => fileInputRef.current?.click()}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--color-primary, #a855f7)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border-primary, #2f293a)'
-            }}
-            className='cursor-target'
-          >
-            <Upload
-              size={40}
-              style={{ color: 'var(--text-dimmed, #a1a1aa)', marginBottom: 'var(--sp-3, 0.75rem)' }}
-            />
-            <p
-              style={{
-                fontSize: 'var(--fs-lg, 1.125rem)',
-                color: 'var(--text-primary, #fff)',
-                margin: 0,
-                marginBottom: 'var(--sp-2, 0.5rem)',
-              }}
-            >
-              Drop an image or click to browse
-            </p>
-            <p
-              style={{
-                fontSize: 'var(--fs-sm, 0.875rem)',
-                color: 'var(--text-dimmed, #a1a1aa)',
-                margin: 0,
-              }}
-            >
-              PNG, JPEG, WebP, AVIF, HEIC — up to 50 MB
-            </p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif"
-              style={{ display: 'none' }}
-              onChange={handleFile}
-            />
-          </div>
+          <DropZone onAddFiles={handleFiles} fileCount={0} multiple={false} />
         )}
 
         {/* Processing */}

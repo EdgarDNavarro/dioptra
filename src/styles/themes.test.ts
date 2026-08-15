@@ -13,7 +13,7 @@ describe('theme tokens', () => {
   it('defines dark body palette on :root', () => {
     expect(css).toContain('--bg-body: #120f17')
     expect(css).toContain('--bg-card: #1b1722')
-    expect(css).toContain('--bg-elevated: #1b1722')
+    expect(css).toContain('--bg-elevated: #211c2a')
     expect(css).toContain('--bg-hover: #373044')
   })
 
@@ -54,7 +54,7 @@ describe('theme tokens', () => {
     expect(css).toContain('--color-surface: var(--bg-elevated)')
     expect(css).toContain('--color-fg: var(--text-primary)')
     expect(css).toContain('--color-border: var(--border-subtle)')
-    expect(css).toContain('--color-accent: var(--color-primary)')
+    expect(css).toContain('--color-accent-dim: var(--color-accent-muted)')
     expect(css).toContain('--color-success:')
     expect(css).toContain('--color-danger:')
     expect(css).toContain('--color-gold:')

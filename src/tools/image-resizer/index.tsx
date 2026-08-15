@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
-import { Download, RotateCcw, Upload, X } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Download, RotateCcw, X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
-import TargetCursor from '../../components/target-cursor/TargetCursor'
 import { MetadataWarning } from '../image-converter/components/MetadataWarning'
+import { DropZone } from '../image-converter/components/DropZone'
 import { createZip } from '../image-converter/core/zip'
 import { ModeSelector } from './components/ModeSelector'
 import { DimensionInputs } from './components/DimensionInputs'
@@ -39,28 +39,10 @@ export function ResizerPage({ adapter = defaultAdapter }: ResizerPageProps) {
     resetForConfigChange: _resetForConfigChange,
   } = useResizer({ adapter })
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [dragOver, setDragOver] = useState(false)
   const [dimError, setDimError] = useState<string | null>(null)
 
-  const handleFileInput = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files.length > 0) {
-        addFiles(Array.from(e.target.files))
-        e.target.value = ''
-      }
-    },
-    [addFiles],
-  )
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault()
-      setDragOver(false)
-      if (e.dataTransfer.files.length > 0) {
-        addFiles(Array.from(e.dataTransfer.files))
-      }
-    },
+  const handleAddFiles = useCallback(
+    (files: File[]) => addFiles(files),
     [addFiles],
   )
 
@@ -119,7 +101,6 @@ export function ResizerPage({ adapter = defaultAdapter }: ResizerPageProps) {
 
   return (
     <div style={{ position: 'relative' }}>
-      <TargetCursor />
 
       <div
         style={{
@@ -169,49 +150,7 @@ export function ResizerPage({ adapter = defaultAdapter }: ResizerPageProps) {
           <>
             {/* Upload area when no files */}
             {!hasFiles && (
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setDragOver(true)
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={handleDrop}
-                className="cursor-target"
-                style={{
-                  border: `2px dashed ${dragOver ? 'var(--color-primary, #a855f7)' : 'var(--border-primary, #2f293a)'}`,
-                  borderRadius: 'var(--radius-lg, 0.75rem)',
-                  padding: 'var(--sp-12, 3rem) var(--sp-6, 1.5rem)',
-                  textAlign: 'center',
-                  background: dragOver ? 'var(--bg-hover, #373044)' : 'var(--bg-card, #1b1722)',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <Upload
-                  size={40}
-                  style={{ color: 'var(--text-dimmed, #a1a1aa)', marginBottom: 'var(--sp-3, 0.75rem)' }}
-                />
-                <p
-                  style={{
-                    fontSize: 'var(--fs-lg, 1.125rem)',
-                    color: 'var(--text-primary, #fff)',
-                    margin: '0 0 var(--sp-2, 0.5rem)',
-                  }}
-                >
-                  Drop images here or click to browse
-                </p>
-                <p style={{ fontSize: 'var(--fs-sm, 0.875rem)', color: 'var(--text-dimmed, #a1a1aa)', margin: 0 }}>
-                  PNG, JPEG, WebP, AVIF — up to 50 MB, 10 files
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/avif"
-                  multiple
-                  style={{ display: 'none' }}
-                  onChange={handleFileInput}
-                />
-              </div>
+              <DropZone onAddFiles={handleAddFiles} fileCount={0} />
             )}
 
             {/* File cards when files are added */}

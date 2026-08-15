@@ -241,7 +241,7 @@ describe('ConverterPage wiring', () => {
 
     const avif = await screen.findByRole('button', { name: /AVIF/ })
     expect(avif).toBeDisabled()
-    expect(avif).toHaveAttribute('title', 'AVIF requires a supporting browser')
+    expect(screen.getByText('Browser not supported')).toBeInTheDocument()
   })
 
   it('packages done outputs into a zip and downloads it on demand', async () => {

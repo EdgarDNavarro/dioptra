@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ============================================================
    Dioptra — Dark Modern Theme
@@ -8,7 +9,7 @@
   /* ---- Palette ---- */
   --bg-body: #120f17;
   --bg-card: #1b1722;
-  --bg-elevated: #1b1722;
+  --bg-elevated: #211c2a;
   --bg-hover: #373044;
   --border-primary: #2f293a;
   --border-secondary: #2f293a;
@@ -72,7 +73,6 @@
   --color-surface: var(--bg-elevated);
   --color-fg: var(--text-primary);
   --color-fg-dim: var(--text-dimmed);
-  --color-accent: var(--color-primary);
   --color-accent-dim: var(--color-accent-muted);
   --color-border: var(--border-subtle);
   --color-border-strong: var(--border-primary);

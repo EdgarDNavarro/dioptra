@@ -17,6 +17,12 @@ vi.mock('./components/topography/Topography', () => ({
 vi.mock('./components/stroke-text/StrokeText', () => ({
   default: () => null,
 }))
+vi.mock('./components/tools-menu/ToolsMenu', () => ({
+  ToolsMenu: () => null,
+}))
+vi.mock('./components/target-cursor/TargetCursor', () => ({
+  default: () => null,
+}))
 
 // The lazy converter page imports heic2any, which references `Worker` at
 // import time (absent in jsdom); stub the HEIC and AVIF-probe boundaries so
@@ -83,7 +89,7 @@ describe('app router', () => {
   it('renders the icon generator tool page at the canonical route', async () => {
     renderAt('/tools/icon-generator')
     expect(await screen.findByRole('heading', { level: 1, name: 'Icon Generator' })).toBeInTheDocument()
-    expect(await screen.findByText(/Drop an image or click to browse/)).toBeInTheDocument()
+    expect(await screen.findByText(/No files added/)).toBeInTheDocument()
     expect(screen.getByText(/EXIF\/ICC metadata will be lost/)).toBeInTheDocument()
   })
 
@@ -96,7 +102,7 @@ describe('app router', () => {
   it('renders the image resizer tool page at the canonical route', async () => {
     renderAt('/tools/image-resizer')
     expect(await screen.findByRole('heading', { level: 1, name: 'Image Resizer' })).toBeInTheDocument()
-    expect(await screen.findByText(/Drop images here or click to browse/)).toBeInTheDocument()
+    expect(await screen.findByText(/Drag images here or click to browse/)).toBeInTheDocument()
     expect(screen.getByText(/EXIF\/ICC metadata will be lost/)).toBeInTheDocument()
   })
 

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 type ButtonVariant = 'primary' | 'ghost'
-type ButtonSize = 'sm' | 'md'
+type ButtonSize = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
@@ -17,7 +17,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`btn btn--${variant} btn--${size} ${className}`.trim()}
+      className={`btn btn--${variant} btn--${size} cursor-target ${className}`.trim()}
       {...rest}
     />
   )
